@@ -3,6 +3,7 @@ package com.codehunter.bluecarbon;
 import android.Manifest;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.graphics.Typeface;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.MenuItem;
@@ -10,6 +11,7 @@ import android.view.View;
 import android.view.animation.Animation;
 import android.view.animation.AnimationUtils;
 import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -30,8 +32,11 @@ import com.google.android.gms.location.LocationServices;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
@@ -41,24 +46,23 @@ import java.util.HashMap;
 import java.util.List;
 
 public class HomeActivity extends AppCompatActivity {
-
     RecyclerView rvUploads;
     View overlayDim;
+    TextView tvEmpty;
     LinearLayout actionSheet;
     UploadAdapter adapter;
     List<UploadItem> uploadList = new ArrayList<>();
-
-    FloatingActionButton fabUpload;
-    FloatingActionButton btnCaptureImage, btnCaptureVideo, btnPickGallery;
-
+    FloatingActionButton fabUpload, btnCaptureImage, btnCaptureVideo, btnPickGallery;
     FusedLocationProviderClient fusedLocationClient;
     double currentLat = 0, currentLng = 0;
-
     DatabaseReference dbRef;
     Cloudinary cloudinary;
-
     FirebaseAuth mAuth;
     GoogleSignInClient googleSignInClient;
+
+    // ActivityResult Launchers
+    ActivityResultLauncher<Intent> pickLauncher;
+    ActivityResultLauncher<Intent> cameraLauncher;
 
     // Permission launcher for Camera + Audio
     ActivityResultLauncher<String[]> permissionLauncher;
@@ -68,8 +72,24 @@ public class HomeActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_home_motion);
 
+        boolean firstTime = getSharedPreferences("MyAppPrefs", MODE_PRIVATE)
+                .getBoolean("firstTimeHome", true);
+        if (firstTime) {
+            new androidx.appcompat.app.AlertDialog.Builder(this)
+                    .setTitle("Welcome!")
+                    .setMessage("Thanks for installing BlueCarbon.\nEnjoy the app!")
+                    .setPositiveButton("OK", (dialog, which) -> dialog.dismiss())
+                    .show();
+
+            getSharedPreferences("MyAppPrefs", MODE_PRIVATE)
+                    .edit()
+                    .putBoolean("firstTimeHome", false)
+                    .apply();
+        }
+
         overlayDim = findViewById(R.id.overlayDim);
         actionSheet = findViewById(R.id.actionSheet);
+        tvEmpty = findViewById(R.id.tvEmpty);
 
         overlayDim.setOnClickListener(v -> hideActionSheet());
 
@@ -98,7 +118,6 @@ public class HomeActivity extends AppCompatActivity {
         btnPickGallery = findViewById(R.id.btnPickGallery);
 
         fabUpload.setOnClickListener(v -> toggleActionSheet());
-
         btnCaptureImage.setOnClickListener(v -> openCameraImage());
         btnCaptureVideo.setOnClickListener(v -> openCameraVideo());
         btnPickGallery.setOnClickListener(v -> openGallery());
@@ -147,9 +166,15 @@ public class HomeActivity extends AppCompatActivity {
                 });
 
         getLastLocation();
-        loadUploads();
+
+        // 🔹 Load uploads automatically from Firebase
+        listenToUploads();
+
+        // Initial empty state
+        updateEmptyState();
     }
 
+    // 🔹 Show action sheet
     private void showActionSheet() {
         overlayDim.setVisibility(View.VISIBLE);
         Animation fadeIn = AnimationUtils.loadAnimation(this, R.anim.fade_in);
@@ -160,32 +185,41 @@ public class HomeActivity extends AppCompatActivity {
         actionSheet.startAnimation(slideUp);
     }
 
+    // 🔹 Hide action sheet
     private void hideActionSheet() {
         Animation fadeOut = AnimationUtils.loadAnimation(this, R.anim.fade_out);
         overlayDim.startAnimation(fadeOut);
         overlayDim.setVisibility(View.GONE);
 
-        Animation slideDown = AnimationUtils.loadAnimation(this, R.anim.slide_down); // Correct animation
+        Animation slideDown = AnimationUtils.loadAnimation(this, R.anim.slide_down);
         slideDown.setAnimationListener(new Animation.AnimationListener() {
-            @Override
-            public void onAnimationStart(Animation animation) { }
-
-            @Override
-            public void onAnimationEnd(Animation animation) {
-                actionSheet.setVisibility(View.GONE); // Hide after animation
+            @Override public void onAnimationStart(Animation animation) { }
+            @Override public void onAnimationEnd(Animation animation) {
+                actionSheet.setVisibility(View.GONE);
             }
-
-            @Override
-            public void onAnimationRepeat(Animation animation) { }
+            @Override public void onAnimationRepeat(Animation animation) { }
         });
         actionSheet.startAnimation(slideDown);
     }
 
+    // 🔹 Update empty state UI
+    private void updateEmptyState() {
+        if (uploadList.isEmpty()) {
+            tvEmpty.setVisibility(View.VISIBLE);
+            rvUploads.setVisibility(View.GONE);
+        } else {
+            tvEmpty.setVisibility(View.GONE);
+            rvUploads.setVisibility(View.VISIBLE);
+        }
+    }
+
+    // 🔹 Toggle action sheet
     private void toggleActionSheet() {
         if (actionSheet.getVisibility() == View.VISIBLE) hideActionSheet();
         else showActionSheet();
     }
 
+    // 🔹 Toolbar menu clicks
     private boolean onMenuItemClick(@NonNull MenuItem item) {
         if (item.getItemId() == R.id.action_profile) {
             Toast.makeText(this, "Profile clicked", Toast.LENGTH_SHORT).show();
@@ -198,14 +232,49 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void logoutUser() {
-        mAuth.signOut();
-        googleSignInClient.signOut().addOnCompleteListener(task -> {
-            Toast.makeText(HomeActivity.this, "Logged out", Toast.LENGTH_SHORT).show();
-            startActivity(new Intent(HomeActivity.this, LoginActivity.class));
-            finish();
-        });
+        // Create a custom title
+        TextView customTitle = new TextView(this);
+        customTitle.setText("Logout");
+        customTitle.setPadding(50, 40, 50, 40);
+        customTitle.setTextSize(20);
+        customTitle.setTextColor(getResources().getColor(R.color.blue_primary));
+        customTitle.setTypeface(null, Typeface.BOLD);
+
+        androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setCustomTitle(customTitle) // use custom title
+                .setMessage("Are you sure you want to log out?")
+                .setPositiveButton("Yes", (d, which) -> {
+                    mAuth.signOut();
+                    googleSignInClient.signOut().addOnCompleteListener(task -> {
+                        getSharedPreferences("MyAppPrefs", MODE_PRIVATE)
+                                .edit()
+                                .putBoolean("isLoggedIn", false)
+                                .apply();
+                        startActivity(new Intent(HomeActivity.this, LoginActivity.class));
+                        finish();
+                    });
+                })
+                .setNegativeButton("Cancel", null)
+                .show();
+
+        // Background color
+        dialog.getWindow().setBackgroundDrawableResource(R.color.blue_light);
+
+        // Buttons text color
+        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_POSITIVE)
+                .setTextColor(getResources().getColor(R.color.blue_dark));
+        dialog.getButton(androidx.appcompat.app.AlertDialog.BUTTON_NEGATIVE)
+                .setTextColor(getResources().getColor(R.color.blue_dark));
+
+        // Message text color
+        TextView message = dialog.findViewById(android.R.id.message);
+        if (message != null) {
+            message.setTextColor(getResources().getColor(R.color.blue_primary));
+        }
     }
 
+
+    // 🔹 Get last location
     private void getLastLocation() {
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.ACCESS_FINE_LOCATION)
                 != PackageManager.PERMISSION_GRANTED) {
@@ -220,6 +289,7 @@ public class HomeActivity extends AppCompatActivity {
         });
     }
 
+    // 🔹 Open Gallery
     private void openGallery() {
         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
         intent.setType("*/*");
@@ -227,6 +297,7 @@ public class HomeActivity extends AppCompatActivity {
         pickLauncher.launch(intent);
     }
 
+    // 🔹 Open Camera Image
     private void openCameraImage() {
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, 102);
@@ -236,6 +307,7 @@ public class HomeActivity extends AppCompatActivity {
         }
     }
 
+    // 🔹 Open Camera Video
     private void openCameraVideo() {
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED
                 || ActivityCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
@@ -250,6 +322,7 @@ public class HomeActivity extends AppCompatActivity {
         cameraLauncher.launch(intent);
     }
 
+    // 🔹 Upload to Cloudinary
     private void uploadToCloudinary(Uri uri) {
         String filePath = FileUtils.getPath(this, uri);
         if (filePath == null) {
@@ -271,21 +344,41 @@ public class HomeActivity extends AppCompatActivity {
         }).start();
     }
 
+    // 🔹 Save upload to Firebase
     private void saveToFirebase(String url, boolean isVideo) {
         String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date());
         UploadItem item = new UploadItem(url, isVideo, currentLat, currentLng, time);
         String key = dbRef.push().getKey();
         dbRef.child(key).setValue(item);
 
+        // Locally add to list
         uploadList.add(0, item);
         adapter.notifyItemInserted(0);
         rvUploads.scrollToPosition(0);
+
+        updateEmptyState();
     }
 
-    private void loadUploads() {
-        adapter.notifyDataSetChanged();
+    // 🔹 Listen to uploads from Firebase
+    private void listenToUploads() {
+        dbRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                uploadList.clear();
+                for (DataSnapshot snap : snapshot.getChildren()) {
+                    UploadItem item = snap.getValue(UploadItem.class);
+                    if (item != null) uploadList.add(0, item);
+                }
+                adapter.notifyDataSetChanged();
+                updateEmptyState();
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) { }
+        });
     }
 
+    // 🔹 Permissions
     @Override
     public void onRequestPermissionsResult(int requestCode, @NonNull String[] permissions,
                                            @NonNull int[] grantResults) {
@@ -296,8 +389,4 @@ public class HomeActivity extends AppCompatActivity {
             openCameraImage();
         }
     }
-
-    // ActivityResult Launchers
-    ActivityResultLauncher<Intent> pickLauncher;
-    ActivityResultLauncher<Intent> cameraLauncher;
 }

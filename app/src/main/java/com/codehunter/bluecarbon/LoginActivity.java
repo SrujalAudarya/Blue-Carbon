@@ -10,12 +10,12 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
 
-import com.cloudinary.api.exceptions.ApiException;
+
 import com.google.android.gms.auth.api.signin.*;
 import com.google.android.gms.common.SignInButton;
+import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.tasks.Task;
 import com.google.firebase.auth.*;
-import com.google.firebase.database.FirebaseDatabase;
 
 public class LoginActivity extends AppCompatActivity {
     private Button btnLogin;
@@ -30,6 +30,16 @@ public class LoginActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+
+        // ✅ Check if already logged in
+        boolean isLoggedIn = getSharedPreferences("MyAppPrefs", MODE_PRIVATE)
+                .getBoolean("isLoggedIn", false);
+        if (isLoggedIn && FirebaseAuth.getInstance().getCurrentUser() != null) {
+            startActivity(new Intent(this, HomeActivity.class));
+            finish();
+            return;
+        }
+
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_login_motion);
 
@@ -74,6 +84,7 @@ public class LoginActivity extends AppCompatActivity {
                     .addOnCompleteListener(task -> {
                         btnLogin.setEnabled(true);
                         if (task.isSuccessful()) {
+                            saveLoginStatus();
                             startActivity(new Intent(this, HomeActivity.class));
                             finish();
                         } else {
@@ -109,32 +120,19 @@ public class LoginActivity extends AppCompatActivity {
         AuthCredential credential = GoogleAuthProvider.getCredential(idToken, null);
         mAuth.signInWithCredential(credential).addOnCompleteListener(this, task -> {
             if (task.isSuccessful()) {
-                FirebaseUser firebaseUser = mAuth.getCurrentUser();
-                if (firebaseUser == null) return;
-
-                String uid = firebaseUser.getUid();
-                FirebaseDatabase.getInstance().getReference("Users").child(uid).get()
-                        .addOnSuccessListener(snapshot -> {
-                            if (!snapshot.exists()) {
-                                User user = new User(firebaseUser.getEmail(), System.currentTimeMillis());
-                                FirebaseDatabase.getInstance().getReference("Users").child(uid).setValue(user)
-                                        .addOnSuccessListener(aVoid -> {
-                                            startActivity(new Intent(LoginActivity.this, HomeActivity.class));
-                                            finish();
-                                        })
-                                        .addOnFailureListener(e -> {
-                                            Toast.makeText(LoginActivity.this, "DB write failed: " + e.getMessage(), Toast.LENGTH_LONG).show();
-                                        });
-                            } else {
-                                startActivity(new Intent(LoginActivity.this, HomeActivity.class));
-                                finish();
-                            }
-                        })
-                        .addOnFailureListener(e -> Toast.makeText(LoginActivity.this, "DB read failed: " + e.getMessage(), Toast.LENGTH_LONG).show());
-
+                saveLoginStatus();
+                startActivity(new Intent(LoginActivity.this, HomeActivity.class));
+                finish();
             } else {
                 Toast.makeText(this, "Firebase auth failed", Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private void saveLoginStatus() {
+        getSharedPreferences("MyAppPrefs", MODE_PRIVATE)
+                .edit()
+                .putBoolean("isLoggedIn", true)
+                .apply();
     }
 }

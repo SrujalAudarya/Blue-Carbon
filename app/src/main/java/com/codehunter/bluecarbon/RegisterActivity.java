@@ -2,7 +2,6 @@ package com.codehunter.bluecarbon;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.View;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -10,18 +9,12 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatButton;
 
-import com.google.android.gms.auth.api.signin.GoogleSignIn;
-import com.google.android.gms.auth.api.signin.GoogleSignInAccount;
-import com.google.android.gms.auth.api.signin.GoogleSignInClient;
-import com.google.android.gms.auth.api.signin.GoogleSignInOptions;
+import com.google.android.gms.auth.api.signin.*;
 import com.google.android.gms.common.api.ApiException;
 import com.google.android.gms.tasks.Task;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textfield.TextInputEditText;
-import com.google.firebase.auth.AuthCredential;
-import com.google.firebase.auth.FirebaseAuth;
-import com.google.firebase.auth.FirebaseUser;
-import com.google.firebase.auth.GoogleAuthProvider;
+import com.google.firebase.auth.*;
 import com.google.firebase.database.FirebaseDatabase;
 
 public class RegisterActivity extends AppCompatActivity {
@@ -50,25 +43,19 @@ public class RegisterActivity extends AppCompatActivity {
 
         setupGoogleSignIn();
 
-        // Normal Email/Password Registration
         btnRegister.setOnClickListener(v -> handleEmailRegistration());
-
-        // Google Sign-In
         signInWithGoogle.setOnClickListener(v -> signInWithGoogle());
-
         tvLogin.setOnClickListener(v -> {
-            Intent intent = new Intent(RegisterActivity.this, LoginActivity.class);
-            startActivity(intent);
+            startActivity(new Intent(RegisterActivity.this, LoginActivity.class));
             finish();
         });
     }
 
     private void setupGoogleSignIn() {
         GoogleSignInOptions gso = new GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
-                .requestIdToken(getString(R.string.default_web_client_id)) // from google-services.json
+                .requestIdToken(getString(R.string.default_web_client_id))
                 .requestEmail()
                 .build();
-
         mGoogleSignInClient = GoogleSignIn.getClient(this, gso);
     }
 
@@ -97,14 +84,18 @@ public class RegisterActivity extends AppCompatActivity {
         mAuth.signInWithCredential(credential)
                 .addOnCompleteListener(task -> {
                     if (task.isSuccessful()) {
+                        getSharedPreferences("MyAppPrefs", MODE_PRIVATE)
+                                .edit()
+                                .putBoolean("isLoggedIn", true)
+                                .apply();
+
                         FirebaseUser user = mAuth.getCurrentUser();
                         if (user != null) {
-                            // Save user info in Realtime Database
-                            String uid = user.getUid();
                             FirebaseDatabase.getInstance().getReference("Users")
-                                    .child(uid)
+                                    .child(user.getUid())
                                     .setValue(new User(user.getEmail(), System.currentTimeMillis()));
                         }
+
                         Toast.makeText(this, "Signed in with Google", Toast.LENGTH_SHORT).show();
                         startActivity(new Intent(this, HomeActivity.class));
                         finish();
@@ -119,40 +110,28 @@ public class RegisterActivity extends AppCompatActivity {
         String password = etPassword.getText().toString().trim();
         String confirmPassword = etConfirmPassword.getText().toString().trim();
 
-        if (email.isEmpty()) {
-            etEmail.setError("Email required");
-            etEmail.requestFocus();
-            return;
-        }
-        if (password.isEmpty()) {
-            etPassword.setError("Password required");
-            etPassword.requestFocus();
-            return;
-        }
-        if (!password.equals(confirmPassword)) {
-            etConfirmPassword.setError("Passwords do not match");
-            etConfirmPassword.requestFocus();
-            return;
-        }
-        if (password.length() < 6) {
-            etPassword.setError("Password must be at least 6 characters");
-            etPassword.requestFocus();
-            return;
-        }
+        if (email.isEmpty()) { etEmail.setError("Email required"); etEmail.requestFocus(); return; }
+        if (password.isEmpty()) { etPassword.setError("Password required"); etPassword.requestFocus(); return; }
+        if (!password.equals(confirmPassword)) { etConfirmPassword.setError("Passwords do not match"); etConfirmPassword.requestFocus(); return; }
+        if (password.length() < 6) { etPassword.setError("Password must be at least 6 characters"); etPassword.requestFocus(); return; }
 
         btnRegister.setEnabled(false);
         mAuth.createUserWithEmailAndPassword(email, password)
                 .addOnCompleteListener(task -> {
                     btnRegister.setEnabled(true);
                     if (task.isSuccessful()) {
+                        getSharedPreferences("MyAppPrefs", MODE_PRIVATE)
+                                .edit()
+                                .putBoolean("isLoggedIn", true)
+                                .apply();
+
                         String uid = mAuth.getCurrentUser().getUid();
-                        User user = new User(email, System.currentTimeMillis());
                         FirebaseDatabase.getInstance().getReference("Users")
                                 .child(uid)
-                                .setValue(user)
+                                .setValue(new User(email, System.currentTimeMillis()))
                                 .addOnSuccessListener(aVoid -> {
                                     Toast.makeText(this, "Account Created", Toast.LENGTH_SHORT).show();
-                                    startActivity(new Intent(this, LoginActivity.class));
+                                    startActivity(new Intent(this, HomeActivity.class));
                                     finish();
                                 });
                     } else {
