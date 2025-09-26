@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Primary blue shades -->
+    <color name="blue_primary">#1565C0</color> <!-- Main blue -->
+    <color name="blue_light">#E8F0FF</color> <!-- Background or card bg -->
+    <color name="blue_dark">#2C52B5</color> <!-- Darker blue for accents -->
+
+    <!-- Neutral whites and greys -->
+    <color name="white">#FFFFFF</color>
+    <color name="textPrimary">#1C1C1C</color>
+    <color name="textSecondary">#6B7280</color>
+    <color name="black">#000000</color>
+</resources>
+
