@@ -1,5 +1,4 @@
 package com.codehunter.bluecarbon;
-
 public class UploadItem {
 
     private String url;
@@ -8,18 +7,25 @@ public class UploadItem {
     private double longitude;
     private String time;
 
-    // ✅ Firebase needs an empty constructor
+    // 🔹 New fields
+    private String address;
+    private String description;
+
+    // ✅ Firebase empty constructor
     public UploadItem() {
         // required empty constructor for Firebase
     }
 
-    // ✅ Your own full constructor
-    public UploadItem(String url, boolean isVideo, double latitude, double longitude, String time) {
+    // ✅ Full constructor with new fields
+    public UploadItem(String url, boolean isVideo, double latitude, double longitude,
+                      String time, String address, String description) {
         this.url = url;
         this.isVideo = isVideo;
         this.latitude = latitude;
         this.longitude = longitude;
         this.time = time;
+        this.address = address;
+        this.description = description;
     }
 
     // ✅ Getters and Setters (Firebase uses these)
@@ -61,5 +67,22 @@ public class UploadItem {
 
     public void setTime(String time) {
         this.time = time;
+    }
+
+    // 🔹 New getters/setters
+    public String getAddress() {
+        return address;
+    }
+
+    public void setAddress(String address) {
+        this.address = address;
+    }
+
+    public String getDescription() {
+        return description;
+    }
+
+    public void setDescription(String description) {
+        this.description = description;
     }
 }

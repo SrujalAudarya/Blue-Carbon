@@ -63,6 +63,9 @@ public class HomeActivity extends AppCompatActivity {
     // ActivityResult Launchers
     ActivityResultLauncher<Intent> pickLauncher;
     ActivityResultLauncher<Intent> cameraLauncher;
+    ActivityResultLauncher<Intent> addPlantLauncher;
+    Uri selectedUri;
+    boolean selectedIsVideo;
 
     // Permission launcher for Camera + Audio
     ActivityResultLauncher<String[]> permissionLauncher;
@@ -152,7 +155,9 @@ public class HomeActivity extends AppCompatActivity {
                 result -> {
                     if (result.getResultCode() == RESULT_OK && result.getData() != null) {
                         Uri uri = result.getData().getData();
-                        if (uri != null) uploadToCloudinary(uri);
+                        if (uri != null) {
+                            openAddPlantActivity(uri, false);
+                        }
                     }
                 });
 
@@ -161,7 +166,25 @@ public class HomeActivity extends AppCompatActivity {
                 result -> {
                     if (result.getResultCode() == RESULT_OK && result.getData() != null) {
                         Uri uri = result.getData().getData();
-                        if (uri != null) uploadToCloudinary(uri);
+                        if (uri != null) {
+                            // For both image and video camera results
+                            openAddPlantActivity(uri, selectedIsVideo);
+                        }
+                    }
+                });
+
+
+        addPlantLauncher = registerForActivityResult(
+                new ActivityResultContracts.StartActivityForResult(),
+                result -> {
+                    if (result.getResultCode() == RESULT_OK && result.getData() != null) {
+                        Uri mediaUri = result.getData().getParcelableExtra("mediaUri");
+                        boolean isVideo = result.getData().getBooleanExtra("isVideo", false);
+                        String address = result.getData().getStringExtra("address");
+                        String description = result.getData().getStringExtra("description");
+
+                        // Upload now with details
+                        uploadToCloudinary(mediaUri, isVideo, address, description);
                     }
                 });
 
@@ -173,6 +196,14 @@ public class HomeActivity extends AppCompatActivity {
         // Initial empty state
         updateEmptyState();
     }
+
+    private void openAddPlantActivity(Uri uri, boolean isVideo) {
+        Intent intent = new Intent(this, AddPlantActivity.class);
+        intent.putExtra("mediaUri", uri);
+        intent.putExtra("isVideo", isVideo);
+        addPlantLauncher.launch(intent);
+    }
+
 
     // 🔹 Show action sheet
     private void showActionSheet() {
@@ -299,6 +330,7 @@ public class HomeActivity extends AppCompatActivity {
 
     // 🔹 Open Camera Image
     private void openCameraImage() {
+        selectedIsVideo = false;
         if (ActivityCompat.checkSelfPermission(this, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
             ActivityCompat.requestPermissions(this, new String[]{Manifest.permission.CAMERA}, 102);
         } else {
@@ -318,12 +350,13 @@ public class HomeActivity extends AppCompatActivity {
     }
 
     private void openCameraVideoInternal() {
+        selectedIsVideo = true;
         Intent intent = new Intent(android.provider.MediaStore.ACTION_VIDEO_CAPTURE);
         cameraLauncher.launch(intent);
     }
 
     // 🔹 Upload to Cloudinary
-    private void uploadToCloudinary(Uri uri) {
+    private void uploadToCloudinary(Uri uri, boolean isVideo, String address, String description) {
         String filePath = FileUtils.getPath(this, uri);
         if (filePath == null) {
             Toast.makeText(this, "File path error", Toast.LENGTH_SHORT).show();
@@ -335,8 +368,7 @@ public class HomeActivity extends AppCompatActivity {
                 HashMap uploadResult = (HashMap) cloudinary.uploader().upload(new File(filePath),
                         ObjectUtils.emptyMap());
                 String url = (String) uploadResult.get("secure_url");
-                boolean isVideo = uri.toString().contains("video");
-                runOnUiThread(() -> saveToFirebase(url, isVideo));
+                runOnUiThread(() -> saveToFirebase(url, isVideo, address, description));
             } catch (Exception e) {
                 e.printStackTrace();
                 runOnUiThread(() -> Toast.makeText(HomeActivity.this, "Upload failed", Toast.LENGTH_SHORT).show());
@@ -344,20 +376,20 @@ public class HomeActivity extends AppCompatActivity {
         }).start();
     }
 
+
     // 🔹 Save upload to Firebase
-    private void saveToFirebase(String url, boolean isVideo) {
+    private void saveToFirebase(String url, boolean isVideo, String address, String description) {
         String time = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date());
-        UploadItem item = new UploadItem(url, isVideo, currentLat, currentLng, time);
+        UploadItem item = new UploadItem(url, isVideo, currentLat, currentLng, time, address, description);
         String key = dbRef.push().getKey();
         dbRef.child(key).setValue(item);
 
-        // Locally add to list
         uploadList.add(0, item);
         adapter.notifyItemInserted(0);
         rvUploads.scrollToPosition(0);
-
         updateEmptyState();
     }
+
 
     // 🔹 Listen to uploads from Firebase
     private void listenToUploads() {
