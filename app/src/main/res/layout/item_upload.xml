@@ -1,47 +1,98 @@
-<?xml version="1.0" encoding="utf-8"?>
 <androidx.cardview.widget.CardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_margin="8dp"
     android:layout_width="match_parent"
-    android:layout_height="88dp"
+    android:layout_height="wrap_content"
+    android:layout_marginBottom="12dp"
     app:cardCornerRadius="12dp"
-    android:background="@color/blue_light"
-    app:cardElevation="6dp">
+    app:cardElevation="4dp"
+    app:cardBackgroundColor="@color/blue_light">
 
-    <RelativeLayout
+    <androidx.constraintlayout.widget.ConstraintLayout
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
+        android:layout_height="wrap_content"
         android:background="@color/blue_light"
-        android:padding="10dp">
+        android:padding="16dp">
 
         <ImageView
-            android:id="@+id/ivThumb"
-            android:layout_width="68dp"
-            android:layout_height="68dp"
+            android:id="@+id/ivThumbnail"
+            android:layout_width="80dp"
+            android:layout_height="80dp"
             android:scaleType="centerCrop"
-            android:src="@mipmap/ic_launcher"/>
+            android:background="@color/white"
+            android:src="@drawable/ic_placeholder_media"
+            app:layout_constraintStart_toStartOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintBottom_toBottomOf="parent"/>
 
         <TextView
-            android:layout_width="match_parent"
+            android:id="@+id/tvProjectTitle"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:id="@+id/tvMeta"
-            android:layout_toEndOf="@id/ivThumb"
             android:layout_marginStart="12dp"
-            android:layout_alignTop="@id/ivThumb"
-            android:text="Lat: 0.0, Lng: 0.0"
-            android:textColor="@color/textSecondary"/>
+            android:text="Mangrove Restoration - Site B"
+            android:textColor="@color/textPrimary"  
+            android:textSize="16sp"
+            android:textStyle="bold"
+            app:layout_constraintStart_toEndOf="@id/ivThumbnail"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintEnd_toStartOf="@id/tvStatus"/>
 
         <TextView
-            android:layout_width="match_parent"
+            android:id="@+id/tvLocation"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
-            android:id="@+id/tvTime"
-            android:layout_toEndOf="@id/ivThumb"
             android:layout_marginStart="12dp"
-            android:layout_below="@id/tvMeta"
-            android:text="Just now"
-            android:textColor="@color/textSecondary"
-            android:textSize="12sp"/>
+            android:text="Location: Coastal Area"
+            android:textColor="@color/textPrimary"  
+            android:textSize="12sp"
+            android:layout_marginTop="4dp"
+            app:layout_constraintStart_toEndOf="@id/ivThumbnail"
+            app:layout_constraintTop_toBottomOf="@id/tvProjectTitle"
+            app:layout_constraintEnd_toEndOf="parent" />
 
-    </RelativeLayout>
+        <TextView
+            android:id="@+id/tvSpeciesQuantity"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:text="Species: Mangrove, Qty: 50"
+            android:textColor="@color/textPrimary"  
+            android:textSize="12sp"
+            android:layout_marginTop="4dp"
+            app:layout_constraintStart_toEndOf="@id/ivThumbnail"
+            app:layout_constraintTop_toBottomOf="@id/tvLocation"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <TextView
+            android:id="@+id/tvDate"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:text="Date: 2023-10-27"
+            android:textColor="@color/textPrimary"  
+            android:textSize="12sp"
+            android:layout_marginTop="4dp"
+            app:layout_constraintStart_toEndOf="@id/ivThumbnail"
+            app:layout_constraintTop_toBottomOf="@id/tvSpeciesQuantity"
+            app:layout_constraintEnd_toEndOf="parent" />
+
+        <TextView
+            android:id="@+id/tvStatus"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="Pending"
+            android:textColor="@color/white"
+            android:textSize="12sp"
+            android:paddingStart="8dp"
+            android:paddingEnd="8dp"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:background="@drawable/status_background_pending"
+            app:layout_constraintBottom_toTopOf="@id/tvLocation"
+            app:layout_constraintEnd_toEndOf="parent"
+            app:layout_constraintTop_toTopOf="parent"
+            app:layout_constraintVertical_bias="0.0"/>
+
+    </androidx.constraintlayout.widget.ConstraintLayout>
 </androidx.cardview.widget.CardView>

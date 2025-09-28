@@ -1,88 +1,105 @@
 package com.codehunter.bluecarbon;
-public class UploadItem {
 
-    private String url;
-    private boolean isVideo;
+import java.util.List; // Import List
+
+public class UploadItem {
+    private List<String> mediaUrls; // Change to List<String>
+    private boolean isVideo; // This might become less relevant if mixed media is allowed
+    // You might remove it or use a different flag if each item in list can be different type
     private double latitude;
     private double longitude;
-    private String time;
+    private String timestamp;
+    private String projectTitle;
+    private String locationAddress;
+    private String speciesQuantity;
+    private String status; // Default to "Pending"
 
-    // 🔹 New fields
-    private String address;
-    private String description;
-
-    // ✅ Firebase empty constructor
     public UploadItem() {
-        // required empty constructor for Firebase
+        // Default constructor required for Firebase
     }
 
-    // ✅ Full constructor with new fields
-    public UploadItem(String url, boolean isVideo, double latitude, double longitude,
-                      String time, String address, String description) {
-        this.url = url;
-        this.isVideo = isVideo;
+    // Updated constructor
+    public UploadItem(List<String> mediaUrls, double latitude, double longitude,
+                      String timestamp, String projectTitle, String locationAddress,
+                      String speciesQuantity) {
+        this.mediaUrls = mediaUrls;
         this.latitude = latitude;
         this.longitude = longitude;
-        this.time = time;
-        this.address = address;
-        this.description = description;
+        this.timestamp = timestamp;
+        this.projectTitle = projectTitle;
+        this.locationAddress = locationAddress;
+        this.speciesQuantity = speciesQuantity;
+        this.status = "Pending"; // Default status
     }
 
-    // ✅ Getters and Setters (Firebase uses these)
-    public String getUrl() {
-        return url;
+    // Getters
+    public List<String> getMediaUrls() { // Updated getter
+        return mediaUrls;
     }
 
-    public void setUrl(String url) {
-        this.url = url;
-    }
-
-    public boolean isVideo() {
-        return isVideo;
-    }
-
-    public void setVideo(boolean video) {
-        isVideo = video;
-    }
+    // You might need to decide if isVideo is still relevant or if you'll determine media type from URL
+    // public boolean getIsVideo() { return isVideo; }
 
     public double getLatitude() {
         return latitude;
-    }
-
-    public void setLatitude(double latitude) {
-        this.latitude = latitude;
     }
 
     public double getLongitude() {
         return longitude;
     }
 
+    public String getTimestamp() {
+        return timestamp;
+    }
+
+    public String getProjectTitle() {
+        return projectTitle;
+    }
+
+    public String getLocationAddress() {
+        return locationAddress;
+    }
+
+    public String getSpeciesQuantity() {
+        return speciesQuantity;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    // Setters (if needed for Firebase deserialization or updates)
+    public void setMediaUrls(List<String> mediaUrls) {
+        this.mediaUrls = mediaUrls;
+    }
+
+    // public void setIsVideo(boolean isVideo) { this.isVideo = isVideo; }
+
+    public void setLatitude(double latitude) {
+        this.latitude = latitude;
+    }
+
     public void setLongitude(double longitude) {
         this.longitude = longitude;
     }
 
-    public String getTime() {
-        return time;
+    public void setTimestamp(String timestamp) {
+        this.timestamp = timestamp;
     }
 
-    public void setTime(String time) {
-        this.time = time;
+    public void setProjectTitle(String projectTitle) {
+        this.projectTitle = projectTitle;
     }
 
-    // 🔹 New getters/setters
-    public String getAddress() {
-        return address;
+    public void setLocationAddress(String locationAddress) {
+        this.locationAddress = locationAddress;
     }
 
-    public void setAddress(String address) {
-        this.address = address;
+    public void setSpeciesQuantity(String speciesQuantity) {
+        this.speciesQuantity = speciesQuantity;
     }
 
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
+    public void setStatus(String status) {
+        this.status = status;
     }
 }

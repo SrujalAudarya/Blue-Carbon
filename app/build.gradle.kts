@@ -53,6 +53,9 @@ dependencies {
     implementation (libs.glide)
     annotationProcessor (libs.compiler)
 
+    implementation (libs.navigation.fragment)
+    implementation (libs.navigation.ui)
+
     implementation (libs.play.services.auth)
 
     implementation (libs.cloudinary.android)

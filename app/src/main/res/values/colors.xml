@@ -1,14 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Primary blue shades -->
-    <color name="blue_primary">#1565C0</color> <!-- Main blue -->
-    <color name="blue_light">#E8F0FF</color> <!-- Background or card bg -->
-    <color name="blue_dark">#2C52B5</color> <!-- Darker blue for accents -->
-
-    <!-- Neutral whites and greys -->
-    <color name="white">#FFFFFF</color>
-    <color name="textPrimary">#1C1C1C</color>
-    <color name="textSecondary">#6B7280</color>
-    <color name="black">#000000</color>
+<color name="white">#FFFFFFFF</color>
+<color name="blue_primary">#3498DB</color>
+<color name="blue_dark">#2C3E50</color>
+<color name="blue_light">#ECF0F1</color>
+<color name="text_dark">#2C3E50</color>
+<color name="text_light">#ECF0F1</color>
+<color name="glass_overlay">#66FFFFFF</color>
+<color name="red_error">#E74C3C</color>
+<color name="green_success">#2ECC71</color>
+    <color name="blue_secondary">#5DADE2</color>
+    <color name="textPrimary">#212121</color>
+    <color name="textSecondary">#757575</color>
+    <color name="transparent_white">#40FFFFFF</color>
 </resources>
 

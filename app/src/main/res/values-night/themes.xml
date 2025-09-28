@@ -2,20 +2,40 @@
 
     <!-- Base application theme -->
     <style name="Base.Theme.BlueCarbon" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <!-- Customize your base theme here if needed -->
+        <!-- Add core attributes here so they apply to all components -->
+        <item name="colorPrimary">@color/blue_primary</item>
+        <item name="colorPrimaryVariant">@color/blue_dark</item>
+        <item name="colorOnPrimary">@color/white</item>
+        <item name="colorAccent">@color/blue_primary</item>
+    </style>
+
+    <!-- Custom style for the TextInputLayout components -->
+    <style name="TextInputLayoutStyle" parent="Widget.MaterialComponents.TextInputLayout.OutlinedBox">
+
+        <!-- 1. Text color inside the EditText: Always textPrimary -->
+        <item name="android:textColor">@color/textPrimary</item>
+
+        <!-- 2. Hint color inside the EditText when unfocused: textPrimary -->
+        <item name="android:textColorHint">@color/textPrimary</item>
+
+        <!-- 3. Box Stroke Color when unfocused: textPrimary (as requested for a textPrimary default) -->
+        <item name="boxStrokeColor">@color/textPrimary</item>
+
+        <!-- 4. Hint text color when FOCUSED (the floating label): BluePrimary -->
+        <item name="hintTextColor">@color/blue_primary</item>
     </style>
 
     <!-- App theme -->
     <style name="AppTheme" parent="Base.Theme.BlueCarbon">
-        <item name="colorPrimary">@color/blue_primary</item>
-        <item name="colorPrimaryVariant">@color/blue_dark</item>
-        <item name="colorOnPrimary">@color/white</item>
         <item name="android:statusBarColor">@color/blue_primary</item>
         <item name="android:windowBackground">@color/white</item>
         <item name="materialButtonStyle">@style/Widget.MaterialComponents.Button</item>
+
+        <!-- Apply the custom text input style globally if desired, or keep it per-view in XML -->
+        <item name="textInputStyle">@style/TextInputLayoutStyle</item>
     </style>
 
-    <!-- Final theme -->
-    <style name="Theme.BlueCarbon" parent="Base.Theme.BlueCarbon" />
+    <!-- Final theme - Use AppTheme for your application's manifest -->
+    <style name="Theme.BlueCarbon" parent="AppTheme" />
 
 </resources>

@@ -81,7 +81,7 @@
                     android:id="@+id/etEmail"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/black"
+                    android:textColor="@color/textPrimary"
                     android:textColorHint="@color/textSecondary"
                     android:hint="Enter Email"
                     android:inputType="textEmailAddress"/>
@@ -107,7 +107,7 @@
                     android:id="@+id/etPassword"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/black"
+                    android:textColor="@color/textPrimary"
                     android:textColorHint="@color/textSecondary"
                     android:hint="Enter Password"
                     android:inputType="textPassword"/>
@@ -133,7 +133,7 @@
                     android:id="@+id/etConfirmPassword"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:textColor="@color/black"
+                    android:textColor="@color/textPrimary"
                     android:textColorHint="@color/textSecondary"
                     android:hint="Re-enter Password"
                     android:inputType="textPassword"/>
