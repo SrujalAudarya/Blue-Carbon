@@ -53,12 +53,16 @@ dependencies {
     implementation (libs.glide)
     annotationProcessor (libs.compiler)
 
+    implementation (libs.circleimageview)
+
     implementation (libs.navigation.fragment)
     implementation (libs.navigation.ui)
 
     implementation (libs.play.services.auth)
 
     implementation (libs.cloudinary.android)
+
+    implementation ("com.tbuonomo:dotsindicator:4.3")
 
     // Location
     implementation (libs.play.services.location)

@@ -26,9 +26,17 @@
         android:theme="@style/Theme.BlueCarbon"
         tools:targetApi="31">
         <activity
-            android:name=".AddPlantActivity"
+            android:name=".ProfileSetupActivity"
             android:exported="false" />
-        <!-- Activities -->
+        <activity
+            android:name=".OnboardingActivity"
+            android:exported="false" />
+        <activity
+            android:name=".UpdateProfileActivity"
+            android:exported="false" />
+        <activity
+            android:name=".AddPlantActivity"
+            android:exported="false" /> <!-- Activities -->
         <activity
             android:name=".ForgotPasswordActivity"
             android:exported="false" />
@@ -68,6 +76,10 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/provider_paths" />
         </provider>
+
+        <meta-data
+            android:name="preloaded_fonts"
+            android:resource="@array/preloaded_fonts" />
     </application>
 
 </manifest>

@@ -12,6 +12,7 @@ import android.widget.Toast;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.navigation.Navigation;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.firebase.database.DataSnapshot;
@@ -59,11 +60,6 @@ public class HomeFragment extends Fragment {
 
         btnAddNewPlantation.setOnClickListener(v -> {
             Intent intent = new Intent(getContext(), AddPlantActivity.class);
-            startActivity(intent); // No mediaUri passed directly here, it's chosen in AddPlantActivity
-        });
-
-        btnViewHistory.setOnClickListener(v -> {
-            Intent intent = new Intent(getContext(), UploadsFragment.class);
             startActivity(intent); // No mediaUri passed directly here, it's chosen in AddPlantActivity
         });
     }

@@ -155,7 +155,7 @@ public class AddPlantActivity extends AppCompatActivity implements MediaPreviewA
                 if (location != null) {
                     currentLat = location.getLatitude();
                     currentLng = location.getLongitude();
-                    etLocation.setText(String.format(Locale.getDefault(), "%.4f, %.4f (GPS Auto-Fill)", currentLat, currentLng));
+                    etLocation.setText(String.format(Locale.getDefault(), "%.4f, %.4f", currentLat, currentLng));
                 } else {
                     etLocation.setText("Location not found (GPS Auto-Fill)");
                     Toast.makeText(this, "Could not get current location.", Toast.LENGTH_SHORT).show();
