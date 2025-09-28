@@ -6,47 +6,47 @@
     android:layout_height="match_parent"
     android:padding="32dp">
 
-    <ImageView
-        android:id="@+id/ivIllustration"
-        android:layout_width="250dp"
-        android:layout_height="250dp"
-        android:scaleType="fitCenter"
-        tools:src="@drawable/ic_person"
-        android:contentDescription="Onboarding Illustration"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintVertical_bias="0.3"
-        app:layout_constraintVertical_chainStyle="packed"
-        app:layout_constraintBottom_toTopOf="@id/tvTitle"/>
-
     <TextView
         android:id="@+id/tvTitle"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="48dp"
-        tools:text="Welcome to Carbon Harvest!"
         android:textAlignment="center"
         android:textColor="@color/blue_primary"
-        android:textSize="28sp"
+        android:textSize="32sp"
+        android:layout_marginTop="40dp"
         android:textStyle="bold"
-        app:layout_constraintTop_toBottomOf="@id/ivIllustration"
+        app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintEnd_toEndOf="parent" />
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintBottom_toTopOf="@id/ivIllustration"
+        app:layout_constraintVertical_chainStyle="packed"
+        tools:text="Welcome to Carbon Harvest!" />
+
+    <ImageView
+        android:id="@+id/ivIllustration"
+        android:layout_width="0dp"
+        android:layout_height="300dp"
+        android:scaleType="fitCenter"
+        android:layout_marginTop="20dp"
+        tools:src="@drawable/ic_welcome"
+        android:contentDescription="Onboarding Illustration"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintStart_toStartOf="parent"
+        app:layout_constraintTop_toBottomOf="@id/tvTitle"
+        app:layout_constraintBottom_toTopOf="@id/tvDescription" />
 
     <TextView
         android:id="@+id/tvDescription"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="16dp"
+        android:layout_marginTop="20dp"
         tools:text="Your journey to a greener planet starts here."
         android:textAlignment="center"
-        android:textColor="@color/textPrimary"
-        android:textSize="18sp"
-        app:layout_constraintTop_toBottomOf="@id/tvTitle"
+        android:textColor="@color/text_dark"
+        android:textSize="24sp"
+        app:layout_constraintTop_toBottomOf="@id/ivIllustration"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintVertical_bias="0"/>
+        app:layout_constraintBottom_toBottomOf="parent" />
 
 </androidx.constraintlayout.widget.ConstraintLayout>

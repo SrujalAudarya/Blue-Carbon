@@ -63,7 +63,6 @@
                     android:layout_height="wrap_content"
                     android:hint="Full Name"
                     android:textColor="@color/textPrimary"
-                    android:textColorHint="@color/textPrimary"
                     android:inputType="textPersonName"/>
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -71,7 +70,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                app:boxStrokeColor="@color/blue_primary"
+                                app:boxStrokeColor="@color/blue_primary"
                 app:hintTextColor="@color/blue_primary">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etNgoName"
@@ -79,7 +78,6 @@
                     android:layout_height="wrap_content"
                     android:hint="NGO Name"
                     android:textColor="@color/textPrimary"
-                    android:textColorHint="@color/textPrimary"
                     android:inputType="textCapSentences"/>
             </com.google.android.material.textfield.TextInputLayout>
 
@@ -87,14 +85,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                app:boxStrokeColor="@color/blue_primary"
+                                app:boxStrokeColor="@color/blue_primary"
                 app:hintTextColor="@color/blue_primary">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etRole"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textColor="@color/textPrimary"
-                    android:textColorHint="@color/textPrimary"
                     android:hint="Your Role (e.g., Project Lead)"
                     android:inputType="textCapSentences"/>
             </com.google.android.material.textfield.TextInputLayout>
@@ -103,14 +100,13 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                app:boxStrokeColor="@color/blue_primary"
+                                app:boxStrokeColor="@color/blue_primary"
                 app:hintTextColor="@color/blue_primary">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etPhoneNumber"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textColor="@color/textPrimary"
-                    android:textColorHint="@color/textPrimary"
                     android:hint="Phone Number"
                     android:inputType="phone"/>
             </com.google.android.material.textfield.TextInputLayout>

@@ -9,12 +9,14 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.firebase.auth.FirebaseAuth;
+import com.google.firebase.auth.FirebaseUser;
+
 public class SplashActivity extends AppCompatActivity {
 
     private ImageView logo;
     private TextView title;
 
-    // Preference key to check if onboarding has been shown
     private static final String PREFS_NAME = "MyPrefs";
     private static final String PREF_ONBOARDING_COMPLETED = "onboarding_completed";
 
@@ -27,31 +29,31 @@ public class SplashActivity extends AppCompatActivity {
         title = findViewById(R.id.title);
 
         // Animate logo from top
-        TranslateAnimation logoAnim = new TranslateAnimation(
-                0, 0, -500, 0); // fromYDelta = -500 (above screen)
+        TranslateAnimation logoAnim = new TranslateAnimation(0, 0, -500, 0);
         logoAnim.setDuration(1000);
         logoAnim.setFillAfter(true);
         logo.startAnimation(logoAnim);
 
         // Animate title from bottom
-        TranslateAnimation titleAnim = new TranslateAnimation(
-                0, 0, 500, 0); // fromYDelta = 500 (below screen)
+        TranslateAnimation titleAnim = new TranslateAnimation(0, 0, 500, 0);
         titleAnim.setDuration(1000);
         titleAnim.setFillAfter(true);
         title.startAnimation(titleAnim);
 
-        // Delay for 2.5 seconds before navigating
         new Handler().postDelayed(() -> {
-            // Check if onboarding has been completed
             SharedPreferences prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
             boolean onboardingCompleted = prefs.getBoolean(PREF_ONBOARDING_COMPLETED, false);
+            FirebaseUser currentUser = FirebaseAuth.getInstance().getCurrentUser();
 
-            if (onboardingCompleted) {
-                // Onboarding is complete, go directly to LoginActivity
-                startActivity(new Intent(SplashActivity.this, LoginActivity.class));
-            } else {
-                // First time user, go to OnboardingActivity
+            if (!onboardingCompleted) {
+                // First-time user, go to OnboardingActivity
                 startActivity(new Intent(SplashActivity.this, OnboardingActivity.class));
+            } else if (currentUser != null) {
+                // Onboarding complete and user is logged in, go to HomeActivity
+                startActivity(new Intent(SplashActivity.this, HomeActivity.class));
+            } else {
+                // Onboarding complete but user not logged in, go to LoginActivity
+                startActivity(new Intent(SplashActivity.this, LoginActivity.class));
             }
 
             overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);

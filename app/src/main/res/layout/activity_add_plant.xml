@@ -98,7 +98,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                style="@style/TextInputLayoutStyle">
+                app:boxStrokeColor="@color/blue_primary"
+                app:hintTextColor="@color/blue_primary">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etLocation"
                     android:layout_width="match_parent"
@@ -114,7 +115,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                style="@style/TextInputLayoutStyle">
+                app:boxStrokeColor="@color/blue_primary"
+                app:hintTextColor="@color/blue_primary">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etSpeciesQuantity"
                     android:layout_width="match_parent"
@@ -130,7 +132,8 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="16dp"
-                style="@style/TextInputLayoutStyle">
+                app:boxStrokeColor="@color/blue_primary"
+                app:hintTextColor="@color/blue_primary">
                 <com.google.android.material.textfield.TextInputEditText
                     android:id="@+id/etDate"
                     android:layout_width="match_parent"

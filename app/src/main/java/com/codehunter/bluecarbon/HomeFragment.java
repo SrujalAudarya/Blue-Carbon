@@ -1,5 +1,6 @@
 package com.codehunter.bluecarbon;
 
+import android.animation.ValueAnimator;
 import android.content.Intent;
 import android.os.Bundle;
 import android.util.Log;
@@ -70,21 +71,21 @@ public class HomeFragment extends Fragment {
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 if (snapshot.exists()) {
                     try {
-                        // Use a long to handle large numbers for credits and plantations
                         Long plantations = snapshot.child("totalPlantations").getValue(Long.class);
                         Long credits = snapshot.child("carbonCredits").getValue(Long.class);
 
+                        // Animate the values if they exist
                         if (plantations != null) {
-                            tvTotalPlantations.setText(String.valueOf(plantations));
+                            animateTextViewValue(tvTotalPlantations, 0L, plantations);
                         } else {
-                            tvTotalPlantations.setText("1,250"); // Default value if data is null
+                            tvTotalPlantations.setText("1,250");
                             Log.w(TAG, "totalPlantations data is null in Firebase");
                         }
 
                         if (credits != null) {
-                            tvCarbonCredits.setText(String.valueOf(credits));
+                            animateTextViewValue(tvCarbonCredits, 0L, credits);
                         } else {
-                            tvCarbonCredits.setText("250,000"); // Default value if data is null
+                            tvCarbonCredits.setText("250,000");
                             Log.w(TAG, "carbonCredits data is null in Firebase");
                         }
                     } catch (Exception e) {
@@ -92,7 +93,6 @@ public class HomeFragment extends Fragment {
                         Toast.makeText(getContext(), "Error loading dashboard data.", Toast.LENGTH_SHORT).show();
                     }
                 } else {
-                    // Handle the case where the "dashboard" node doesn't exist
                     tvTotalPlantations.setText("1,250");
                     tvCarbonCredits.setText("250,000");
                     Log.w(TAG, "Dashboard node does not exist in Firebase.");
@@ -101,38 +101,19 @@ public class HomeFragment extends Fragment {
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                // Log the error and show a user-friendly message
                 Log.e(TAG, "Failed to read dashboard data: " + error.getMessage());
                 Toast.makeText(getContext(), "Failed to load data.", Toast.LENGTH_SHORT).show();
             }
         });
     }
 
-    // This method is now commented out as there is no tvAlerts in the provided XML
-    /*
-    private void listenToAlerts() {
-        dbRef.child("alerts").addValueEventListener(new ValueEventListener() {
-            @Override
-            public void onDataChange(@NonNull DataSnapshot snapshot) {
-                StringBuilder alerts = new StringBuilder();
-                if (snapshot.exists()) {
-                    for (DataSnapshot alertSnap : snapshot.getChildren()) {
-                        String alert = alertSnap.getValue(String.class);
-                        if (alert != null) {
-                            alerts.append("• ").append(alert).append("\n");
-                        }
-                    }
-                    tvAlerts.setText(alerts.toString());
-                } else {
-                    tvAlerts.setText("No new notifications.");
-                }
-            }
-            @Override
-            public void onCancelled(@NonNull DatabaseError error) {
-                Log.e(TAG, "Failed to read alerts: " + error.getMessage());
-                // No Toast here to avoid being too intrusive for a non-critical error
-            }
+    // New method to animate a TextView's value
+    private void animateTextViewValue(TextView textView, long startValue, long endValue) {
+        ValueAnimator animator = ValueAnimator.ofInt((int) startValue, (int) endValue);
+        animator.setDuration(1500); // 1.5 seconds animation duration
+        animator.addUpdateListener(animation -> {
+            textView.setText(String.valueOf(animation.getAnimatedValue()));
         });
+        animator.start();
     }
-    */
 }

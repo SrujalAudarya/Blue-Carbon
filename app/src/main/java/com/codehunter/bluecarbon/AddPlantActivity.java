@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.Button;
@@ -44,11 +45,11 @@ import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 public class AddPlantActivity extends AppCompatActivity implements MediaPreviewAdapter.OnMediaInteractionListener {
-
+    private static final String TAG = "AddPlantActivity";
     private static final int LOCATION_PERMISSION_REQUEST_CODE = 101;
 
     private LinearLayout layoutAddPhotosVideos;
-    private TextView tvMediaStatus; // Keep this to show overall status if needed
+    private TextView tvMediaStatus;
     private EditText etProjectTitle, etLocation, etSpeciesQuantity, etDate;
     private Button btnSubmitData;
     private RecyclerView rvMediaPreviews;
@@ -79,7 +80,6 @@ public class AddPlantActivity extends AppCompatActivity implements MediaPreviewA
         btnSubmitData = findViewById(R.id.btnSubmitData);
         rvMediaPreviews = findViewById(R.id.rvMediaPreviews);
 
-        // Back arrow functionality
         topAppBar.setNavigationOnClickListener(v -> finish());
 
         dbRef = FirebaseDatabase.getInstance().getReference("uploads");
@@ -93,7 +93,6 @@ public class AddPlantActivity extends AppCompatActivity implements MediaPreviewA
         String currentDate = new SimpleDateFormat("dd/MM/yyyy", Locale.getDefault()).format(new Date());
         etDate.setText(currentDate);
 
-        // Setup RecyclerView for media previews
         rvMediaPreviews.setLayoutManager(new LinearLayoutManager(this, LinearLayoutManager.HORIZONTAL, false));
         mediaAdapter = new MediaPreviewAdapter(selectedMediaUris, this, this);
         rvMediaPreviews.setAdapter(mediaAdapter);
@@ -125,7 +124,7 @@ public class AddPlantActivity extends AppCompatActivity implements MediaPreviewA
                 });
 
         requestLocationAndGetLastLocation();
-        updateMediaStatusText(); // Initial status
+        updateMediaStatusText();
     }
 
     private void updateMediaStatusText() {
@@ -179,9 +178,9 @@ public class AddPlantActivity extends AppCompatActivity implements MediaPreviewA
 
     private void openGalleryForMedia() {
         Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
-        intent.setType("*/*"); // Allows selecting both images and videos
+        intent.setType("*/*");
         intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"image/*", "video/*"});
-        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true); // Enable multiple selection
+        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
         pickMediaLauncher.launch(intent);
     }
 
@@ -211,20 +210,16 @@ public class AddPlantActivity extends AppCompatActivity implements MediaPreviewA
         }
 
         for (Uri uri : selectedMediaUris) {
-            // OLD: String filePath = FileUtils.getPath(this, uri);
-            // OLD: if (filePath == null) { ... }
-            // NEW:
             new Thread(() -> {
-                File tempFile = FileUtils.getTempFileFromUri(this, uri);
-                if (tempFile == null) {
-                    runOnUiThread(() -> Toast.makeText(AddPlantActivity.this, "Error processing one of the files. Skipping.", Toast.LENGTH_SHORT).show());
-                    if (uploadsCompleted.incrementAndGet() == totalUploads) {
-                        runOnUiThread(() -> saveToFirebase(mediaUrls, projectTitle, location, speciesQuantity, date));
-                    }
-                    return;
-                }
-
+                File tempFile = null;
                 try {
+                    tempFile = FileUtils.getTempFileFromUri(this, uri);
+                    if (tempFile == null) {
+                        Log.e(TAG, "Failed to create temp file for URI: " + uri.toString());
+                        runOnUiThread(() -> Toast.makeText(AddPlantActivity.this, "Error processing a file. Please try again.", Toast.LENGTH_SHORT).show());
+                        return; // Exit thread early
+                    }
+
                     Map uploadResult = cloudinary.uploader().upload(tempFile, ObjectUtils.emptyMap());
                     String mediaUrl = (String) uploadResult.get("secure_url");
                     if (mediaUrl != null) {
@@ -233,14 +228,12 @@ public class AddPlantActivity extends AppCompatActivity implements MediaPreviewA
                         }
                     }
                 } catch (Exception e) {
-                    e.printStackTrace();
-                    runOnUiThread(() -> Toast.makeText(AddPlantActivity.this, "Upload to Cloudinary failed for a file: " + e.getMessage(), Toast.LENGTH_SHORT).show());
+                    Log.e(TAG, "Upload to Cloudinary failed for file: " + uri.toString(), e);
+                    runOnUiThread(() -> Toast.makeText(AddPlantActivity.this, "Upload failed for a file. Check logs.", Toast.LENGTH_SHORT).show());
                 } finally {
-                    // Clean up the temporary file regardless of success or failure
-                    if (tempFile.exists()) {
+                    if (tempFile != null && tempFile.exists()) {
                         tempFile.delete();
                     }
-                    // Check if all uploads are complete
                     if (uploadsCompleted.incrementAndGet() == totalUploads) {
                         runOnUiThread(() -> saveToFirebase(mediaUrls, projectTitle, location, speciesQuantity, date));
                     }
@@ -248,8 +241,8 @@ public class AddPlantActivity extends AppCompatActivity implements MediaPreviewA
             }).start();
         }
     }
+
     private void saveToFirebase(List<String> mediaUrls, String projectTitle, String location, String speciesQuantity, String date) {
-        // Assuming UploadItem can now take a List<String> for mediaUrls
         UploadItem item = new UploadItem(mediaUrls, currentLat, currentLng, date, projectTitle, location, speciesQuantity);
         String key = dbRef.push().getKey();
         if (key != null) {
@@ -264,15 +257,12 @@ public class AddPlantActivity extends AppCompatActivity implements MediaPreviewA
         }
     }
 
-    // --- MediaPreviewAdapter.OnMediaInteractionListener implementation ---
     @Override
     public void onMediaClick(Uri uri, boolean isVideo) {
         if (isVideo) {
             playVideoInDialog(uri);
         } else {
-            // Optionally, open image in full screen or a larger viewer
             Toast.makeText(this, "Image clicked: " + uri.getLastPathSegment(), Toast.LENGTH_SHORT).show();
-            // You might want to implement an ImageViewer Activity/Dialog here
         }
     }
 
@@ -288,7 +278,7 @@ public class AddPlantActivity extends AppCompatActivity implements MediaPreviewA
     private void playVideoInDialog(Uri videoUri) {
         AlertDialog.Builder builder = new AlertDialog.Builder(this);
         LayoutInflater inflater = getLayoutInflater();
-        View dialogView = inflater.inflate(R.layout.dialog_video_player, null); // Create this layout
+        View dialogView = inflater.inflate(R.layout.dialog_video_player, null);
         builder.setView(dialogView);
 
         VideoView dialogVideoView = dialogView.findViewById(R.id.dialogVideoView);

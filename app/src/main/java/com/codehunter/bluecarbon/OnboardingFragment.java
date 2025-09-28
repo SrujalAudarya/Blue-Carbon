@@ -35,7 +35,7 @@ public class OnboardingFragment {
         @Override
         public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
             super.onViewCreated(view, savedInstanceState);
-            ((ImageView) view.findViewById(R.id.ivIllustration)).setImageResource(R.drawable.ic_person);
+            ((ImageView) view.findViewById(R.id.ivIllustration)).setImageResource(R.drawable.ic_welcome);
             ((TextView) view.findViewById(R.id.tvTitle)).setText("Welcome to Carbon Harvest!");
             ((TextView) view.findViewById(R.id.tvDescription)).setText("Your journey to a greener planet starts here. Let's grow together!");
         }
@@ -50,7 +50,7 @@ public class OnboardingFragment {
         @Override
         public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
             super.onViewCreated(view, savedInstanceState);
-            ((ImageView) view.findViewById(R.id.ivIllustration)).setImageResource(R.drawable.ic_person);
+            ((ImageView) view.findViewById(R.id.ivIllustration)).setImageResource(R.drawable.uploads);
             ((TextView) view.findViewById(R.id.tvTitle)).setText("Plant & Upload");
             ((TextView) view.findViewById(R.id.tvDescription)).setText("Document your plantations, contribute to global data, and share your progress with the community.");
         }
@@ -65,7 +65,7 @@ public class OnboardingFragment {
         @Override
         public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
             super.onViewCreated(view, savedInstanceState);
-            ((ImageView) view.findViewById(R.id.ivIllustration)).setImageResource(R.drawable.ic_person);
+            ((ImageView) view.findViewById(R.id.ivIllustration)).setImageResource(R.drawable.ic_earn);
             ((TextView) view.findViewById(R.id.tvTitle)).setText("Earn Carbon Credits");
             ((TextView) view.findViewById(R.id.tvDescription)).setText("Each verified plantation earns you digital carbon tokens. Grow trees, fight climate change, and earn rewards.");
         }
